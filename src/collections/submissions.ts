@@ -2,11 +2,14 @@ import type { CollectionConfig } from 'payload'
 import type { CleverFormsPluginOptions } from '../types.js'
 import { createAfterSubmissionHook, createSubmissionHook } from '../runtime/submissionHook.js'
 
+type RateLimiter = ReturnType<typeof import('../runtime/rateLimit.js').createRateLimiter>
+
 export const createSubmissionsCollection = (
   slug: string,
   formsSlug: string,
   adminGroup: string,
   options: CleverFormsPluginOptions,
+  rateLimiter?: RateLimiter,
 ): CollectionConfig => ({
   slug,
   admin: {
@@ -21,7 +24,7 @@ export const createSubmissionsCollection = (
     delete: ({ req }) => Boolean(req.user),
   },
   hooks: {
-    beforeChange: [createSubmissionHook(formsSlug, options)],
+    beforeChange: [createSubmissionHook(formsSlug, options, rateLimiter)],
     afterChange: [createAfterSubmissionHook(formsSlug, options)],
   },
   fields: [

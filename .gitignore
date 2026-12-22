@@ -5,3 +5,21 @@ dist/
 !.env.example
 .DS_Store
 coverage/
+
+# Dev test application
+dev/dev.db
+dev/dev.db-shm
+dev/dev.db-wal
+dev/media/
+dev/payload-types.ts
+dev/app/(payload)/admin/importMap.js
+.next/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Build artifacts
+*.tgz

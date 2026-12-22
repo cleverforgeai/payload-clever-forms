@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 - 2026-12-22
+
+### Horizontal scale and abuse controls
+
+- opt-in rate limiting with a shared store for horizontal scale (`rateLimit` + `rateLimit.store`, e.g. Redis)
+- honeypot anti-spam control (`honeypot`, enabled by default)
+- payment / pre-save integration hook (`handlePayment`)
+- derive submitter email and source URL server-side (never trust client input)
+
 ## 0.3.0-beta.5 - 2026-10-06
 
 ### Repeaters and extension APIs

@@ -1,0 +1,7 @@
+services:
+  cleverforms:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PAYLOAD_SECRET: dev-secret-please-change

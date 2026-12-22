@@ -109,6 +109,28 @@ export type SubmissionGuardArgs = SubmissionHandlerArgs & {
   rawData: Record<string, unknown>
 }
 
+export type CleverFormsRateLimitStore = {
+  /**
+   * Atomically increment the counter for `key` and return the new count.
+   * Implementations must expire keys after `windowMs`. Use a shared store
+   * (e.g. Redis) for multi-instance deployments.
+   */
+  increment: (key: string, windowMs: number) => Promise<number>
+}
+
+export type CleverFormsRateLimitOptions = {
+  /** Sliding window length in milliseconds. Defaults to 60000 (1 minute). */
+  windowMs?: number
+  /** Maximum accepted submissions per window per key. Defaults to 10. */
+  max?: number
+  /** Derive a rate-limit key from the request. Defaults to the client IP address. */
+  keyGenerator?: (req: PayloadRequest) => string
+  /** Message returned when the limit is exceeded. */
+  message?: string
+  /** Shared counter store for horizontal scale. Defaults to an in-memory store. */
+  store?: CleverFormsRateLimitStore
+}
+
 export type CleverFormsPluginOptions = {
   enabled?: boolean
   formsSlug?: string
@@ -119,6 +141,18 @@ export type CleverFormsPluginOptions = {
   customFieldTypes?: CleverFormsCustomFieldDefinition[]
   defaultToEmail?: string
   emailFailureMode?: 'log' | 'throw'
+  /**
+   * Honeypot anti-spam control. Enabled by default and injects a hidden field
+   * named `website` that bots fill but humans never see. Pass `false` to
+   * disable or `{ fieldName: '...' }` to rename it. The React renderer must be
+   * given the same `honeypotFieldName`.
+   */
+  honeypot?: boolean | { fieldName?: string }
+  /**
+   * Sliding-window rate limiting. Disabled by default. Pass a shared `store`
+   * (e.g. Redis) to coordinate limits across horizontally-scaled instances.
+   */
+  rateLimit?: false | CleverFormsRateLimitOptions
   beforeEmail?: (
     email: CleverFormsPreparedEmail,
     args: SubmissionHandlerArgs,
@@ -127,4 +161,10 @@ export type CleverFormsPluginOptions = {
   extendSubmissionsCollection?: (collection: CollectionConfig) => CollectionConfig
   beforeSubmission?: (args: SubmissionGuardArgs) => Promise<void> | void
   onSubmission?: (args: SubmissionHandlerArgs) => Promise<void> | void
+  /**
+   * Payment / pre-save integration hook. Runs after validation and upload
+   * processing but before the submission is stored. Throw to reject the
+   * submission (e.g. a declined payment). Receives the validated `data`.
+   */
+  handlePayment?: (args: SubmissionHandlerArgs) => Promise<void> | void
 }

@@ -304,6 +304,33 @@ The commercial roadmap adds controls such as secure Save & Continue, private fil
 
 Security vulnerabilities should not be disclosed with exploit details in public issues. See [SECURITY.md](SECURITY.md).
 
+## Horizontal scale
+
+Core is stateless apart from the optional rate limiter, so it scales horizontally out of the box: forms, submissions, and uploads live in Payload's database and object storage. For multi-instance deployments, pass a shared rate-limit store:
+
+```ts
+import { createClient } from 'redis'
+
+const redis = createClient({ url: process.env.REDIS_URL })
+await redis.connect()
+
+cleverForms({
+  rateLimit: {
+    max: 10,
+    windowMs: 60_000,
+    store: {
+      increment: async (key, windowMs) => {
+        const n = await redis.incr(key)
+        if (n === 1) await redis.pExpire(key, windowMs)
+        return n
+      },
+    },
+  },
+})
+```
+
+Configure uploads with a shared object-storage adapter (S3, GCS, etc.) so every instance serves the same files.
+
 ## Forms Pro
 
 Forms Pro is planned for advanced workflows that go beyond the free Core. Potential capabilities include secure Save & Continue, private uploads, signatures, branded PDF generation, advanced conditional rules, calculations, branching, workflow routing, email automation, and webhooks.

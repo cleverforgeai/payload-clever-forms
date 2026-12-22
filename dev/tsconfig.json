@@ -1,0 +1,24 @@
+{
+  "extends": "../tsconfig.json",
+  "exclude": [],
+  "include": [
+    "**/*.js",
+    "**/*.ts",
+    "**/*.tsx",
+    "next.config.mjs",
+    ".next/types/**/*.ts",
+    "../src/**/*.ts",
+    "../src/**/*.tsx"
+  ],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@payload-config": ["./payload.config.ts"],
+      "@cleverforge/payload-clever-forms": ["../src/index.ts"],
+      "@cleverforge/payload-clever-forms/react": ["../src/react/index.tsx"],
+      "@cleverforge/payload-clever-forms/client": ["../src/runtime/client.ts"]
+    },
+    "noEmit": true,
+    "emitDeclarationOnly": false
+  }
+}

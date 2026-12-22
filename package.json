@@ -1,6 +1,6 @@
 {
   "name": "@cleverforge/payload-clever-forms",
-  "version": "0.3.0-beta.5",
+  "version": "1.0.0",
   "description": "Universal form builder and React runtime for Payload CMS",
   "type": "module",
   "main": "dist/index.js",
@@ -35,7 +35,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "npm run build && node --test dist/tests/core.test.js",
-    "test:integration": "npm run build && node --test --test-force-exit dist/tests/integration.test.js",
+    "test:integration": "npm run build && node --test --test-force-exit dist/tests/integration.test.js dist/tests/options.test.js dist/tests/honeypot.test.js dist/tests/ratelimit.test.js",
     "pack:check": "npm pack --dry-run",
     "exports:check": "npm run build && node scripts/verify-exports.mjs",
     "ci": "npm run typecheck && npm test && npm run exports:check && npm run pack:check",

@@ -1,6 +1,7 @@
 import { definePlugin } from 'payload'
 import { createFormsCollection } from './collections/forms.js'
 import { createSubmissionsCollection } from './collections/submissions.js'
+import { createRateLimiter } from './runtime/rateLimit.js'
 import type { CleverFormsPluginOptions } from './types.js'
 
 export type {
@@ -17,6 +18,8 @@ export type {
   CleverFormFieldGroup,
   CleverFormsCustomFieldDefinition,
   CleverFormsPluginOptions,
+  CleverFormsRateLimitStore,
+  CleverFormsRateLimitOptions,
   SubmissionGuardArgs,
   SubmissionHandlerArgs,
 } from './types.js'
@@ -30,6 +33,7 @@ export { formatSubmissionSummary, getSubmissionEmail } from './runtime/submissio
 export { getFormDefaultValues, normalizeFieldDefaultValue } from './runtime/defaults.js'
 export { COUNTRY_CODES, COUNTRIES, US_STATES } from './runtime/locations.js'
 export { resolveConfirmationRedirect } from './runtime/confirmation.js'
+export { createRateLimiter } from './runtime/rateLimit.js'
 export { parseEmailRecipients, prepareNotificationEmails, renderNotificationTemplate } from './runtime/email.js'
 export { cleverFormsTranslations } from './i18n/index.js'
 export { cleverFormTemplates, getCleverFormTemplate, cloneCleverFormTemplate } from './templates/index.js'
@@ -46,6 +50,7 @@ export const cleverForms = definePlugin<CleverFormsPluginOptions>({
     const formsSlug = options.formsSlug ?? 'clever-forms'
     const submissionsSlug = options.submissionsSlug ?? 'clever-form-submissions'
     const adminGroup = options.adminGroup ?? 'Clever Forms'
+    const rateLimiter = options.rateLimit === false ? undefined : createRateLimiter(options.rateLimit)
 
     let forms = createFormsCollection(
       formsSlug,
@@ -54,7 +59,7 @@ export const cleverForms = definePlugin<CleverFormsPluginOptions>({
       options.uploadCollections ?? [],
       options.customFieldTypes ?? [],
     )
-    let submissions = createSubmissionsCollection(submissionsSlug, formsSlug, adminGroup, options)
+    let submissions = createSubmissionsCollection(submissionsSlug, formsSlug, adminGroup, options, rateLimiter)
 
     if (options.extendFormsCollection) forms = options.extendFormsCollection(forms)
     if (options.extendSubmissionsCollection) submissions = options.extendSubmissionsCollection(submissions)
